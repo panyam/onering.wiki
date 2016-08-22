@@ -2,6 +2,7 @@ The Onering DSL is a super set of the [Courier DSL](http://coursera.github.io/co
 
 Onering schemas (like courier schemas) are used to declare primitive types (eg int, string, bool) as well as complex types (such as records, arrays, maps, unions).
 
+# A Simple Schema
 Consider the following (mostly self-explanatory) schema:
 
 ```
