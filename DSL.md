@@ -252,10 +252,43 @@ A few things to note:
 derive ElvenKingdom : Kingdom {
     cities[C] : map[
         C/name,
-        {    // This implicitly begins the equivalent of ": City {"
+        : C {    // This implicitly begins the equivalent of ": C {"
             name               // same as C/name
             populationByRace
         }
      ]
+}
+```
+* Above, the inline derived value type of the name is given an auto-generated name.  To provide a manual name for the type parameter (if it is an inline derivation), the following can be done:
+```
+derive ElvenKingdom : Kingdom {
+    cities[C] : map[
+        C/name
+        record WonderlessCity {        // This is a new named record, so it cannot have projections
+            name : String
+            populationByRace : map[Race, Int]
+        }
+        derive WonderlessCity2 : C {        // The value type is given a manual record name WonderlessCity
+            name               // same as C/name
+            populationByRace
+        }
+        record {        // This is a new unnamed record with an auto generated name, so it cannot have projections
+                 // The "previous" projection cannot be a single value that is an existing type or a bound type name
+                 // as that could technically result in parsing conflict so we have
+            name : String
+            populationByRace : map[Race, Int]
+        }
+        derive : C {        // The value type is given an auto-gen name
+            name               // same as C/name
+            populationByRace
+        }
+    ]
+    cities : map[
+        String
+        WonderlessCity : City {        // The value type is given a manual record name WonderlessCity
+            name               // same as C/name
+            populationByRace
+        }
+    ]
 }
 ```
