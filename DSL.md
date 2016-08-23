@@ -78,21 +78,21 @@ typeref Structure = record {
 
 # Derivations
 
-## Default Derivation
+## Default (clean slate) Derivation
 
 Records and other type declarations are fairly straightforward.  At times it is important to be able to derive from an existing record and create a new record.  For example, a name field in a source record may have to be expanded into seperate first and last name fields in the target record.   This is possible with derivations as shown below:
 
 ```
-derive BetterBeing : Being {
+derive SimpleBeing : Being {
     firstName : String
     lastName : String
 }
 ```
 
-By default this is a "clean slate" derivation.  Ie it includes NONE of the properties the Being.  The BetterBeing record now simply looks like:
+By default this is a "clean slate" derivation.  Ie it includes NONE of the properties the Being.  The SimpleBeing record now simply looks like:
 
 ```
-record BetterBeing {
+record SimpleBeing {
    // New fields added below
    firstName : String
    lastName : String
@@ -102,16 +102,15 @@ record BetterBeing {
 
 ## Including Properties
 
-In a clean slate projection, since all fields are "left out", fields from the source can be added one by one, or redefined, or retyped or have their default values set/changed or optionality set/changed, eg:
+In a clean slate derivation, since all fields are "left out", fields from the source can be added one by one, or redefined, or retyped or have their default values set/changed or optionality set/changed, eg:
 
 ```
-// Note the "-" prefix for the parent record
-derive SimplerBeing : -Being {
+derive SimplerBeing : Being {
     // Adding new field
     firstName : String
     lastName : String
 
-    // Note no specification of type
+    // Note no specification of type is required, just the inclusion is enough
     name
 }
 ```
@@ -119,7 +118,7 @@ derive SimplerBeing : -Being {
 or:
 
 ```
-derive SimplerBeing : -Being {
+derive SimplerBeing : Being {
     // Including "name" but giving it a new name
     name as beingName
 
@@ -139,7 +138,7 @@ derive SimplerBeing : -Being {
 Fields can be referenced that are not in the immediate "level" as in the parent, for example if a simpler kingdom is to be created with only its name and its capital city's name:
 
 ```
-derive SimplerKingdom : -Kingdom {
+derive SimplerKingdom : Kingdom {
     name
     capital/name as capitalCityName
 }
@@ -152,7 +151,7 @@ In the above, since the *capital/name* and *name* would clash, the latter would 
 Using field paths, multiple properties can be included as:
 
 ```
-derive SimplerBeing : -Being {
+derive SimplerBeing : Being {
     // Only include name and race fields
     /(name, race)
 
@@ -164,7 +163,7 @@ derive SimplerBeing : -Being {
 or
 
 ```
-derive SimplerKingdom : -Kingdom {
+derive SimplerKingdom : Kingdom {
      // Only capital fields included here and nothing else
     / capital / *
 
