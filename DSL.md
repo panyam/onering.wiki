@@ -227,14 +227,25 @@ There is a slight difference between inlining a derivation and inlining a record
 
 *NOTE*: Field paths can be used to refer to "parent" level properties inside an inlined derivation but NOT in an inlined record.
 
-## Projections
+## Type Streaming
 
-# Transformations
+Inline derivations also be used on parametric types.  Consider the cities property of the Kingdom.   It is an array and arrays are a container over a single type (there is nothing special about arrays as other generic types can be easily created and used).
 
-## Rules
+If a well formed Kingdom would like to keep city records as a map keyed by the city name inline derivations can allow that:
 
-## Transformer Groups
+```
+derive ElvenKingdom : Kingdom {
+    cities[C] : map[
+        C/name,
+        C
+     ]
+}
+```
 
-# Renderers
-
-## Default Renderers
+A few things to note:
+* cities[C] suggests that cities is being re-typed in the Kingdom derivation.   The [C] indicates that a field (*cities*) is not only being re-typed but also being transformed to a different generic.
+* the map[...] is a type constructor.  Normally maps are defined as:
+```
+map[KeyTypeDeclaration, ValueTypeDeclaration]
+```
+  In similar vain, the map is passed 2 projections.  The first projection (C/name) is the field corresponding to the Key type of the map.
