@@ -141,6 +141,15 @@ derive SimplerBeing : -Being {
 }
 ```
 
+Multiple properties can be included as:
+
+```
+derive SimplerBeing : -Being {
+    // Only include name and race fields
+    /(name, race)
+}
+```
+
 or:
 
 ```
