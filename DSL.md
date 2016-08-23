@@ -141,15 +141,6 @@ derive SimplerBeing : -Being {
 }
 ```
 
-Multiple properties can be included as:
-
-```
-derive SimplerBeing : -Being {
-    // Only include name and race fields
-    /(name, race)
-}
-```
-
 or:
 
 ```
@@ -165,6 +156,45 @@ derive SimplerBeing : -Being {
 
     // or renaming, retyping, making it optional and giving it a default value
     name as beingName : UnicodeString ? = ""
+}
+```
+
+## Field Paths
+
+Fields can be referenced that are not in the immediate "level" as in the parent, for example if a simpler kingdom is to be created with only its name and its capital city's name:
+
+```
+derive SimplerKingdom : -Kingdom {
+    name
+    capital/name as capitalCityName
+}
+```
+
+In the above, since the *capital/name* and *name* would clash, the latter would have to be renamed to avoid any naming conflicts.
+
+### Including multiple fields
+
+Using field paths, multiple properties can be included as:
+
+```
+derive SimplerBeing : -Being {
+    // Only include name and race fields
+    /(name, race)
+
+    // Or to include ALL fields from the parent:
+    / *
+}
+```
+
+or
+
+```
+derive SimplerKingdom : -Kingdom {
+     // Only capital fields included here and nothing else
+    / capital / *
+
+    // same as the below (because capital is at the "root" level):
+    capital / *
 }
 ```
 
