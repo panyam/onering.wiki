@@ -15,9 +15,9 @@ record Kingdom {
 }
 
 record Being {
+   name : String
    race : Race
    role : Role
-   name : String
    gender : Gender
 }
 
@@ -89,41 +89,16 @@ derive BetterBeing : Being {
 }
 ```
 
-By default this includes "all" properties of the Being object.  The BetterBeing record now simply looks like:
+By default this is a "clean slate" derivation.  Ie it includes NONE of the properties the Being.  The BetterBeing record now simply looks like:
 
 ```
 record BetterBeing {
-   race : Race
-   role : Role
-   name : String
-   gender : Gender
-
    // New fields added below
    firstName : String
    lastName : String
 }
 ```
 
-## Clean Slate Derivation
-
-On the other hand, it may be that we only want to include "some" properties of the original record.  ie create a simplified derivation of a record.  That can be done with a "clean slate" derivation as:
-
-```
-// Note the "-" prefix for the parent record
-derive SimplerBeing : -Being {
-    firstName : String
-    lastName : String
-}
-```
-
-the SimplerBeing record is now simply:
-
-```
-record SimplerBeing {
-    firstName : String
-    lastName : String
-}
-```
 
 ## Including Properties
 
