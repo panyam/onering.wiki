@@ -244,8 +244,18 @@ derive ElvenKingdom : Kingdom {
 
 A few things to note:
 * cities[C] suggests that cities is being re-typed in the Kingdom derivation.   The [C] indicates that a field (*cities*) is not only being re-typed but also being transformed to a different generic.
-* the map[...] is a type constructor.  Normally maps are defined as:
+* the map[...] is a type constructor.  Normally maps are defined as: ```map[KeyTypeDeclaration, ValueTypeDeclaration]```.  In similar vain, the map is passed 2 projections.  
+* The first projection (C/name) is the field corresponding to the Key type of the map.
+* The second projection (C) is the record corresponding to the Value type of the map and is bound to the "C" which is the type parameter of the *cities* property.
+* Note that C itself could have been derived inline to only select certain fields, eg:
 ```
-map[KeyTypeDeclaration, ValueTypeDeclaration]
+derive ElvenKingdom : Kingdom {
+    cities[C] : map[
+        C/name,
+        {    // This implicitly begins the equivalent of ": City {"
+            name               // same as C/name
+            populationByRace
+        }
+     ]
+}
 ```
-  In similar vain, the map is passed 2 projections.  The first projection (C/name) is the field corresponding to the Key type of the map.
