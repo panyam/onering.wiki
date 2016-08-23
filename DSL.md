@@ -75,3 +75,98 @@ typeref Structure = record {
     ]
 }
 ```
+
+# Derivations
+
+## Default Derivation
+
+Records and other type declarations are fairly straightforward.  At times it is important to be able to derive from an existing record and create a new record.  For example, a name field in a source record may have to be expanded into seperate first and last name fields in the target record.   This is possible with derivations as shown below:
+
+```
+derive BetterBeing : Being {
+    firstName : String
+    lastName : String
+}
+```
+
+By default this includes "all" properties of the Being object.  The BetterBeing record now simply looks like:
+
+```
+record BetterBeing {
+   race : Race
+   role : Role
+   name : String
+   gender : Gender
+
+   // New fields added below
+   firstName : String
+   lastName : String
+}
+```
+
+## Clean Slate Derivation
+
+On the other hand, it may be that we only want to include "some" properties of the original record.  ie create a simplified derivation of a record.  That can be done with a "clean slate" derivation as:
+
+```
+// Note the "-" prefix for the parent record
+derive SimplerBeing : -Being {
+    firstName : String
+    lastName : String
+}
+```
+
+the SimplerBeing record is now simply:
+
+```
+record SimplerBeing {
+    firstName : String
+    lastName : String
+}
+```
+
+## Including Properties
+
+In a clean slate projection, since all fields are "left out", fields from the source can be added one by one, or redefined, or retyped or have their default values set/changed or optionality set/changed, eg:
+
+```
+// Note the "-" prefix for the parent record
+derive SimplerBeing : -Being {
+    // Adding new field
+    firstName : String
+    lastName : String
+
+    // Note no specification of type
+    name
+}
+```
+
+or:
+
+```
+derive SimplerBeing : -Being {
+    // Including "name" but giving it a new name
+    name as beingName
+
+    // Including "name" but changing its type
+    name : UnicodeString
+
+    // renaming and retyping
+    name as beingName : UnicodeString
+
+    // or renaming, retyping, making it optional and giving it a default value
+    name as beingName : UnicodeString ? = ""
+}
+```
+
+## Projections
+
+# Transformations
+
+## Rules
+
+## Transformer Groups
+
+# Renderers
+
+## Default Renderers
