@@ -172,6 +172,56 @@ derive SimplerKingdom : Kingdom {
 }
 ```
 
+## Inline derivation
+
+With a derivation, when a field is assigned a new type, normally it is an existing type.  However sometimes, it may be necessary to modify a field whose type is a record without having to create a new record.
+
+For example, in the EvilKingdom below, only orcs reside and its count is to be kept and nothing more.  It could be achieved by creating a specific City record, called DarkCity and using that type as below:
+
+```
+derive EvilKingdom : Kingdom {
+    name : String
+    ruler : Being
+    capital : DarkCity
+}
+
+record DarkCity {
+    name : String
+    numberOfOrcs : Int
+}
+```
+
+However this requires explicitly having to create types.  Instead the field could be a type that is declared inline:
+
+```
+derive EvilKingdom : Kingdom {
+    name : String
+    ruler : Being
+    capital : DarkCity {
+        name : String
+        numberOfOrcs : Int
+    }
+}
+```
+
+This has the same behaviour as forcing a derivation to take place.   The name of the record is optional and can be left out and a name will be automatically generated for the new record type.  eg the following is also allowed:
+
+
+```
+derive EvilKingdom : Kingdom {
+    name : String
+    ruler : Being
+    capital : {    // NOTE: No name of the record being derived.
+        name : String
+        numberOfOrcs : Int
+    }
+}
+```
+
+There is a slight difference between inlining a derivation and inlining a record declaration.   When a derivation is used instead of a record, field relationships and dependencies are recorded and maintained (this will be useful when transformers are discussed).
+
+*NOTE*: Field paths can be used to refer to "parent" level properties inside an inlined derivation but NOT in an inlined record.
+
 ## Projections
 
 # Transformations
