@@ -6,10 +6,15 @@ Onering schemas (like courier schemas) are used to declare primitive types (eg i
 Consider the following (mostly self-explanatory) schema:
 
 ```
+@version = 2.3    // Annotations are arbitrary
 record Kingdom {
+    @deprecated(doc = "use something else")     // Annotations can be used as single functions
     name : String
     ruler : Being
+
+    @another_annotation(a = 1, b = 2)     // Annotations can be used as composite dictionaries  
     isInWar : bool = false
+
     capital : City
     cities : array[City]
 }
