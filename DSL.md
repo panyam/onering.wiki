@@ -38,6 +38,7 @@ enum Gender {
 }
 
 record Race {
+    yearAppeared = DateTime
     raceType : enum {
         Human
         Elf
@@ -332,8 +333,8 @@ and another perhaps with the races and counts of the population seperated as sep
 derive PoorCity : City {
     name as cityName
 
-    populateByRace[R,I] as populationCounts : array[ I ]
-    populateByRace[R,I] as populationRaces : array[ R ]
+    populationByRace[R,I] as populationCounts : array[ I ]
+    populationByRace[R,I] as populationRaces : array[ R ]
 }
 ```
 
@@ -390,8 +391,8 @@ derive LessPoorCity : City {
     createdDate as DateTime
     modifiedDate as DateTime
 
-    populateByRace[R,I] as populationCounts : array[ I ]
-    populateByRace[R,I] as populationRaces : array[ R ]
+    populationByRace[R,I] as populationCounts : array[ I ]
+    populationByRace[R,I] as populationRaces : array[ R ]
 }
 ```
 
@@ -408,4 +409,31 @@ transformer BlandCity => PoorCity {
 ## Streaming in transformers
 
 A few proposals to get more mileage with streaming to reduce dependencies on functions:
+
+```
+transformer BlandCity => PoorCity {
+    populations[P]                  // Stream populations - similar to "for each P in populations"
+        =>  P.count                 // take P.count
+        =>  populationRaces         // collect each of the previously streamed entries into populationRaces
+
+    populations[P]                                  // "for each P in populations
+        =>  Race{                                   // create an instance of type Race with certain 
+                P/raceType => race,                 // params taken from input P.  Since we know the type of "Race"
+                P/yearAppeared => yearAppeared      // this does not require any language side provisions!
+            }
+        =>  populationRaces             // collect into populationRaces (type array[Race])
+}
+```
+
+to go backwards:
+
+
+```
+transformer PoorCity  => BlandCity {
+    <populationCounts, populationRaces>     // Two fields are required to be passed to 
+                                            // next observable - "zip", so pass as a tuple "<>"
+        => zip[R,C]                         // zip generates a tuple of R,C
+        => populationByRace                 // Collect the results in the target record that is a map
+}
+```
 
