@@ -408,6 +408,10 @@ transformer Town => Village {
 
 A few proposals to get more mileage with streaming to reduce dependencies on functions:
 
+
+Option 1:
+---------
+
 ```
 transformer Town => Village {
     populations[pop]                 // Stream populations - similar to "for each P in populations"
@@ -421,6 +425,38 @@ transformer Town => Village {
             }
         =>  populationRaces             // collect into populationRaces (type array[Race])
 }
+```
+
+Option 2:
+---------
+
+```
+transformer Town => Village {
+    populations[pop] => { pop.count => count } => populationCounts[count]
+    populations[pop] => { 
+        Race {
+            pop/raceType => race
+            pop/yearAppeared => yearAppeared
+        } => race
+    } => populationRaces[race]
+}
+```
+
+Option 3:
+---------
+
+```
+transformer Town => Village {
+    populations[pop] => populationCounts[count] with { pop.count => count } 
+
+    populations[pop] => populationCounts[race] with {
+        Race {
+            pop/raceType => race
+            pop/yearAppeared => yearAppeared
+        } => race
+    }
+}
+    
 ```
 
 to go backwards:
@@ -452,7 +488,7 @@ bind <FuncName> (InputTypes) -> OutputType {
 The zip function would look like:
 
 ```
-bind zip (Stream[a], Stream[b]) -> Stream(<a,b>) {
+bind zip ([a], [b]) -> [<a,b>] {
     java = "com.onering.backends.Zip.zip"       // In java this is a static method that takes two iterators of generic types
                                                 // and returns an iterator of a tuple
     python = "itertools.izip"
