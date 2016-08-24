@@ -19,6 +19,10 @@ record Kingdom {
     cities : array[City]
 }
 
+// Following is docstring for the "Being" record
+/** 
+ * The Being record about an individual in the universe.
+ */
 record Being {
    name : String
    race : Race
@@ -292,4 +296,8 @@ derive ElvenKingdom : Kingdom {
     ]
 }
 ```
+
+# Transformers
+
+So far several types and derivations have been declared.  The records and derivations can be passed through the onering code generator to generate the particular incarnations of these declarations in different languages (eg Java, Python etc) and backends, eg Java Pojo (with setters and getters), Immutable Java Pojo (only getters), and others that can be defined by the user of the framework.  More on this on [Onering Backends](Backends).
 
