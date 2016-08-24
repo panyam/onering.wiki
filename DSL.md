@@ -412,7 +412,7 @@ A few proposals to get more mileage with streaming to reduce dependencies on fun
 transformer Town => Village {
     populations[pop]                 // Stream populations - similar to "for each P in populations"
         =>  pop.count                // take P.count
-        =>  populationRaces          // collect each of the previously streamed entries into populationRaces
+        =>  populationCounts         // collect each of the previously streamed entries into populationRaces
 
     populations[pop]                                // "for each pop in populations
         =>  Race{                                   // create an instance of type Race with certain 
