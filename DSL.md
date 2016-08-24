@@ -437,3 +437,28 @@ transformer PoorCity  => BlandCity {
 }
 ```
 
+
+# Declaring bindings
+
+In the transformers, we encountered foreign methods such as zip.  The implementations of these are not part of onering but instead provided by the language/backend for which onering targets.  ie if the code generated is for python then a python implementation must be provided.   All that is required in onering is the types of these methods.
+
+These general syntax for declaring these foreign functions/bindings are:
+
+```
+bind <FuncName> (InputTypes) -> OutputType {
+    backend1 = "backend1 specific FQN of function"
+    backend2 = "backend2 specific FQN of function"
+}
+```
+
+The zip function would look like:
+
+```
+bind zip (Stream[a], Stream[b]) -> Stream(<a,b>) {
+    java = "com.onering.backends.Zip.zip"       // In java this is a static method that takes two iterators of generic types
+                                                // and returns an iterator of a tuple
+    python = "itertools.izip"
+}
+```
+
+The "Stream" types are critical to ensure that things can be combined and composed with the ```=>``` operator in the transformers.
