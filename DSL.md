@@ -345,7 +345,7 @@ transformer Town => Village {
 }
 ```
 
-Since the "name" is shared in both, the name field is copied from BlandCity and set into the cityName field in the Village (this is possible because dependencies and origins of fields are tracked in derivations).  However the conversion between populations (in BlandCity) and populationCounts and populationRaces is not deducible.  This can however be specified in the transformer declaration as:
+Since the "name" is shared in both, the name field is copied from Town and set into the cityName field in the Village (this is possible because dependencies and origins of fields are tracked in derivations).  However the conversion between populations (in Town) and populationCounts and populationRaces is not deducible.  This can however be specified in the transformer declaration as:
 
 ```
 transformer Town => Village {
