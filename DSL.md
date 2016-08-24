@@ -313,15 +313,13 @@ It may be that one incantation of it requires population to be stored as an arra
 
 
 ```
-derive BlandCity : City {
+derive Town : City {
     name
     wonders
-    populationByRace[R, I] as populations : array[ record {
-        // Get all fields within the race
-        R / *
-
-        // Get I as a count
-        I as count
+    populationByRace[race, count] as populations : array[ record {
+        // Get all fields within the race, flattened to the populations level.
+        race / *
+        count
     }]
 }
 ```
@@ -330,27 +328,27 @@ derive BlandCity : City {
 and another perhaps with the races and counts of the population seperated as seperate arrays:
 
 ```
-derive PoorCity : City {
+derive Village : City {
     name as cityName
 
-    populationByRace[R,I] as populationCounts : array[ I ]
-    populationByRace[R,I] as populationRaces : array[ R ]
+    populationByRace[ignore,count] as populationCounts : array[ count ]
+    populationByRace[race,ignore] as populationRaces : array[ race ]
 }
 ```
 
-The resultant records of both these derived cities hold some common information (name and population - the poor city does not have wonders).  Naturally it must be possible to take a bland city and fill a poor city record and vice versa (but without wonders going backwards).
+The resultant records of both these derived cities hold some common information (name and population - the village does not have wonders).  Naturally it must be possible to take a bland city and fill a village record and vice versa (but without wonders going backwards).
 
 The easiest way to specify is this is that we want a transformer as:
 
 ```
-transformer BlandCity => PoorCity {
+transformer Town => Village {
 }
 ```
 
-Since the "name" is shared in both, the name field is copied from BlandCity and set into the cityName field in the PoorCity (this is possible because dependencies and origins of fields are tracked in derivations).  However the conversion between populations (in BlandCity) and populationCounts and populationRaces is not deducible.  This can however be specified in the transformer declaration as:
+Since the "name" is shared in both, the name field is copied from BlandCity and set into the cityName field in the Village (this is possible because dependencies and origins of fields are tracked in derivations).  However the conversion between populations (in BlandCity) and populationCounts and populationRaces is not deducible.  This can however be specified in the transformer declaration as:
 
 ```
-transformer BlandCity => PoorCity {
+transformer Town => Village {
     getPopulationRaces(populations) => populationRaces
     getPopulationCounts(populations) => populationCounts
 }
@@ -361,10 +359,10 @@ NOTE:  ```name => cityName``` is not specified.
 In the above declaration custom "getPopulationRaces" and "getPopulationCounts" where specified but not defined.   This definition (one for each language that requires code generation) is provided by the developer so that the resultant transformer code looks something like (if java is chosen):
 
 ```
-class BlandCityToPoorCityTransformer {
-    public void transform(BlandCity city1, PoorCity city2) {
-        city2.setPopulationRaces(getPopulationRaces(city1.getPopulations()));
-        city2.setPopulationCounts(getPopulationCounts(city1.getPopulations()));
+class TownToVillageTransformer {
+    public void transform(Town town, Village village) {
+        village.setPopulationRaces(getPopulationRaces(town.getPopulations()));
+        village.setPopulationCounts(getPopulationCounts(town.getPopulations()));
     }
 }
 ```
@@ -381,11 +379,11 @@ Sometimes it may be required to use the value of a field in the destination reco
 
 ## Temporary variables
 
-Instead of directly referring to a destination field, temporary values could be created to be used repeatedly.  Consider a slightly less impoverished city:
+Instead of directly referring to a destination field, temporary values could be created to be used repeatedly.  Consider a Capital city:
 
 
 ```
-derive LessPoorCity : City {
+derive Capital : City {
     name as cityName
 
     createdDate as DateTime
@@ -399,7 +397,7 @@ derive LessPoorCity : City {
 It may be that the created date and modified dates must be set to the same values.  This can be done with a temporary value that holds the current time as:
 
 ```
-transformer BlandCity => PoorCity {
+transformer Town => Village {
     let $curr_time = current_time()
     $curr_time => createdDate
     $curr_time => modifiedDate
@@ -411,15 +409,15 @@ transformer BlandCity => PoorCity {
 A few proposals to get more mileage with streaming to reduce dependencies on functions:
 
 ```
-transformer BlandCity => PoorCity {
-    populations[P]                  // Stream populations - similar to "for each P in populations"
-        =>  P.count                 // take P.count
-        =>  populationRaces         // collect each of the previously streamed entries into populationRaces
+transformer Town => Village {
+    populations[pop]                 // Stream populations - similar to "for each P in populations"
+        =>  pop.count                // take P.count
+        =>  populationRaces          // collect each of the previously streamed entries into populationRaces
 
-    populations[P]                                  // "for each P in populations
+    populations[pop]                                // "for each pop in populations
         =>  Race{                                   // create an instance of type Race with certain 
-                P/raceType => race,                 // params taken from input P.  Since we know the type of "Race"
-                P/yearAppeared => yearAppeared      // this does not require any language side provisions!
+                pop/raceType => race,               // params taken from variable pop. Since we know the type of "Race"
+                pop/yearAppeared => yearAppeared    // this does not require any language side provisions!
             }
         =>  populationRaces             // collect into populationRaces (type array[Race])
 }
@@ -429,10 +427,10 @@ to go backwards:
 
 
 ```
-transformer PoorCity  => BlandCity {
+transformer Village  => Town {
     <populationCounts, populationRaces>     // Two fields are required to be passed to 
                                             // next observable - "zip", so pass as a tuple "<>"
-        => zip[R,C]                         // zip generates a tuple of R,C
+        => zip[race,count]                  // zip generates a tuple of race, count
         => populationByRace                 // Collect the results in the target record that is a map
 }
 ```
