@@ -20,7 +20,7 @@ record Kingdom {
 }
 
 // Following is docstring for the "Being" record
-/** 
+/**
  * The Being record about an individual in the universe.
  */
 record Being {
@@ -272,13 +272,16 @@ derive ElvenKingdom : Kingdom {
             name : String
             populationByRace : map[Race, Int]
         }
-        derive WonderlessCity2 : C {        // The value type is given a manual record name WonderlessCity
+        derive WonderlessCity2 : C {  // The value type is given a manual record
+                                      // name WonderlessCity
             name               // same as C/name
             populationByRace
         }
-        record {        // This is a new unnamed record with an auto generated name, so it cannot have projections
-                 // The "previous" projection cannot be a single value that is an existing type or a bound type name
-                 // as that could technically result in parsing conflict so we have
+        record {    // This is a new unnamed record with an auto generated name,
+                    // so it cannot have projections
+                    // The "previous" projection cannot be a single value that is
+                    // an existing type or a bound type name
+                    // as that could technically result in parsing conflict
             name : String
             populationByRace : map[Race, Int]
         }
@@ -300,4 +303,3 @@ derive ElvenKingdom : Kingdom {
 # Transformers
 
 So far several types and derivations have been declared.  The records and derivations can be passed through the onering code generator to generate the particular incarnations of these declarations in different languages (eg Java, Python etc) and backends, eg Java Pojo (with setters and getters), Immutable Java Pojo (only getters), and others that can be defined by the user of the framework.  More on this on [Onering Backends](Backends).
-
