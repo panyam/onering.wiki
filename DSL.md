@@ -410,7 +410,7 @@ A few proposals to get more mileage with streaming to reduce dependencies on fun
 
 
 Option 1:
----------
+=========
 
 ```
 transformer Town => Village {
@@ -428,7 +428,7 @@ transformer Town => Village {
 ```
 
 Option 2:
----------
+=========
 
 ```
 transformer Town => Village {
@@ -443,7 +443,7 @@ transformer Town => Village {
 ```
 
 Option 3:
----------
+=========
 
 ```
 transformer Town => Village {
@@ -463,6 +463,7 @@ to go backwards:
 
 
 Option 1:
+=========
 ```
 transformer Village  => Town {
     <populationCounts, populationRaces>     // Two fields are required to be passed to 
@@ -473,6 +474,7 @@ transformer Village  => Town {
 ```
 
 Option 2:
+=========
 ```
 transformer Village  => Town {
     // The zip is missing here - so how we stream the two streams is now dependant on introducing a new syntactual thing,
@@ -486,6 +488,7 @@ transformer Village  => Town {
 ```
 
 Option 3:
+=========
 ```
 transformer Village  => Town {
     // The zip is missing here - so how we stream the two streams is now dependant on introducing a new syntactual thing,
