@@ -462,12 +462,37 @@ transformer Town => Village {
 to go backwards:
 
 
+Option 1:
 ```
 transformer Village  => Town {
     <populationCounts, populationRaces>     // Two fields are required to be passed to 
                                             // next observable - "zip", so pass as a tuple "<>"
         => zip[race,count]                  // zip generates a tuple of race, count
         => populationByRace                 // Collect the results in the target record that is a map
+}
+```
+
+Option 2:
+```
+transformer Village  => Town {
+    // The zip is missing here - so how we stream the two streams is now dependant on introducing a new syntactual thing,
+    // eg => for normal zip, -=> for inner join, +=> for outer join or something like that...
+    <populationCounts[count], populationRaces[race]> => { some other processing on race and count } => populationByRace[race, count]
+
+    // or let a function do it:
+    // NOTE the count,race as variables of the value provided by the zip stream
+    zip(populationCounts, populationRaces)[count, race] => populationByRace[race, count]
+}
+```
+
+Option 3:
+```
+transformer Village  => Town {
+    // The zip is missing here - so how we stream the two streams is now dependant on introducing a new syntactual thing,
+    // eg => for normal zip, -=> for inner join, +=> for outer join or something like that...
+    <populationCounts[count], populationRaces[race]> => populationByRace[race, count] with {
+        some other processing on race and count
+    }
 }
 ```
 
