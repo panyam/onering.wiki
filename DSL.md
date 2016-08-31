@@ -5,7 +5,7 @@ Onering schemas (like courier schemas) are used to declare primitive types (eg i
 # A Simple Schema
 Consider the following (mostly self-explanatory) schema:
 
-```
+```java
 @version = 2.3    // Annotations are arbitrary
 record Kingdom {
     @deprecated(doc = "use something else")     // Annotations can be used as single functions
@@ -52,7 +52,7 @@ record Race {
     }
 }
 
-enum Role [
+enum Role {
     Knight
     General
     Scout
@@ -62,7 +62,7 @@ enum Role [
     Soldier
     Mage
     Healer
-]
+}
 
 record City {
     name : String
@@ -92,19 +92,19 @@ typeref Structure = record {
 
 ## Default (clean slate) Derivation
 
-Records and other type declarations are fairly straightforward.  At times it is important to be able to derive from an existing record and create a new record.  For example, a name field in a source record may have to be expanded into seperate first and last name fields in the target record.   This is possible with derivations as shown below:
+Records and other type declarations are fairly straightforward.  At times it is important to be able to derive from an existing record and project a combinations of fields onto a new record.  For example, a name field in a source record may have to be expanded into seperate first and last name fields in the target record.   This is possible with derivations as shown below:
 
 ```
-derive SimpleBeing : Being {
+derive Peasant : Being {
     firstName : String
     lastName : String
 }
 ```
 
-By default this is a "clean slate" derivation.  Ie it includes NONE of the properties the Being.  The SimpleBeing record now simply looks like:
+By default this is a "clean slate" derivation.  Ie it includes NONE of the properties the Being.  The Peasant record now simply looks like:
 
 ```
-record SimpleBeing {
+record Peasant {
    // New fields added below
    firstName : String
    lastName : String
@@ -404,101 +404,18 @@ transformer Town => Village {
 }
 ```
 
-## Streaming in transformers
+## Standard Library
 
-A few proposals to get more mileage with streaming to reduce dependencies on functions:
+To ease the pain of having to write some very common functions in transformers, the following functions are already provided:
 
-
-Option 1:
-=========
-
-```
-transformer Town => Village {
-    populations[pop]                 // Stream populations - similar to "for each P in populations"
-        =>  pop.count                // take P.count
-        =>  populationCounts         // collect each of the previously streamed entries into populationRaces
-
-    populations[pop]                                // "for each pop in populations
-        =>  Race{                                   // create an instance of type Race with certain 
-                pop/raceType => race,               // params taken from variable pop. Since we know the type of "Race"
-                pop/yearAppeared => yearAppeared    // this does not require any language side provisions!
-            }
-        =>  populationRaces             // collect into populationRaces (type array[Race])
-}
-```
-
-Option 2:
-=========
-
-```
-transformer Town => Village {
-    populations[pop] => { pop.count => count } => populationCounts[count]
-    populations[pop] => { 
-        Race {
-            pop/raceType => race
-            pop/yearAppeared => yearAppeared
-        } => race
-    } => populationRaces[race]
-}
-```
-
-Option 3:
-=========
-
-```
-transformer Town => Village {
-    populations[pop] => populationCounts[count] with { pop.count => count } 
-
-    populations[pop] => populationCounts[race] with {
-        Race {
-            pop/raceType => race
-            pop/yearAppeared => yearAppeared
-        } => race
-    }
-}
-    
-```
-
-to go backwards:
-
-
-Option 1:
-=========
-```
-transformer Village  => Town {
-    <populationCounts, populationRaces>     // Two fields are required to be passed to 
-                                            // next observable - "zip", so pass as a tuple "<>"
-        => zip[race,count]                  // zip generates a tuple of race, count
-        => populationByRace                 // Collect the results in the target record that is a map
-}
-```
-
-Option 2:
-=========
-```
-transformer Village  => Town {
-    // The zip is missing here - so how we stream the two streams is now dependant on introducing a new syntactual thing,
-    // eg => for normal zip, -=> for inner join, +=> for outer join or something like that...
-    <populationCounts[count], populationRaces[race]> => { some other processing on race and count } => populationByRace[race, count]
-
-    // or let a function do it:
-    // NOTE the count,race as variables of the value provided by the zip stream
-    zip(populationCounts, populationRaces)[count, race] => populationByRace[race, count]
-}
-```
-
-Option 3:
-=========
-```
-transformer Village  => Town {
-    // The zip is missing here - so how we stream the two streams is now dependant on introducing a new syntactual thing,
-    // eg => for normal zip, -=> for inner join, +=> for outer join or something like that...
-    <populationCounts[count], populationRaces[race]> => populationByRace[race, count] with {
-        some other processing on race and count
-    }
-}
-```
-
+* **map**
+* **filter**
+* **reduce**
+* **zip**
+* **first**
+* **second**
+* **count**
+* *and others...*
 
 # Declaring bindings
 
