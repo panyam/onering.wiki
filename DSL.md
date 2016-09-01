@@ -231,7 +231,7 @@ The problem is now there is no way to convert an array of City records into a ma
 
 ```
 derive ElvenKingdom : Kingdom {
-    cities[C] : map[
+    cities[C] => map[
         C/name,
         C
      ]
