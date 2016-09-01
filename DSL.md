@@ -321,6 +321,27 @@ To ease the pain of having to write some very common functions in transformers, 
 * **count**
 * *and others...*
 
+## Default transformers
+
+When default transformers are specified, any time a derivation occurs between a field of Type A to a field of Type B, the transformer that was declared for this type combination is invoked.   A default transformer can be specified as:
+
+
+```
+transformer TypeA => TypeB using {
+    backend1 = "backend1 specific FQN of function"
+    backend2 = "backend2 specific FQN of function"
+}
+```
+
+eg:
+
+```
+transform list[City] => map[string, City] using {
+    "java" = "com.onering.transformers.CityToCityMapEntry"
+    "python" = "onering.transformers.CityToCityMapEntry"
+}
+```
+
 # Declaring bindings
 
 In the transformers, we encountered foreign methods such as zip.  The implementations of these are not part of onering but instead provided by the language/backend for which onering targets.  ie if the code generated is for python then a python implementation must be provided.   All that is required in onering is the types of these methods.
