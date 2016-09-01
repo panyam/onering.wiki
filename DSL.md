@@ -240,9 +240,9 @@ derive ElvenKingdom : Kingdom {
 
 1. Above the cities is being projected and the identifier "C" maps to each element in cities that needs to be transformed.
 2. The RHS is a map[key_type, value_type].
-  a. The "key_type" not only indicates which (combination of) fields from the source are required to be used as a key, it also provides the final type of the key.
-  b. Same thing with the "value_type"
-3. "map" takes in 2 parameters - but this way any collection can be specified here over as many parametric types as required.
+   1. The "key_type" not only indicates which (combination of) fields from the source are required to be used as a key, it also provides the final type of the key.
+   2. Same thing with the "value_type"
+3. "map" takes in 2 parameters - but this way any collection can be specified here over as many parametric types as required.   There is nothing special about map types.
 
 
 # Transformers
