@@ -327,7 +327,7 @@ When default transformers are specified, any time a derivation occurs between a 
 
 
 ```
-transformer TypeA => TypeB using {
+transform TypeA => TypeB using {
     backend1 = "backend1 specific FQN of function"
     backend2 = "backend2 specific FQN of function"
 }
@@ -341,6 +341,8 @@ transform list[City] => map[string, City] using {
     "python" = "onering.transformers.CityToCityMapEntry"
 }
 ```
+
+**NOTE** that transform methods are bound to the scope in which they are defined (or imported).  This way there are no truly global default transforms - just the ones you define in the current file or imported into the current file.
 
 # Declaring bindings
 
