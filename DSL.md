@@ -92,65 +92,56 @@ typeref Structure = record {
 
 ## Default (clean slate) Derivation
 
-Records and other type declarations are fairly straightforward.  At times it is important to be able to derive from an existing record and project a combinations of fields onto a new record.  For example, a name field in a source record may have to be expanded into seperate first and last name fields in the target record.   This is possible with derivations as shown below:
+Records and other type declarations are fairly straightforward.  At times it is important to be able to derive from an existing record and project a combinations of fields onto a new record.   Consider the Kingdom from the previous section.  A summary of a kingdom could simply include the ruler and its name:
 
 ```
-derive Peasant : Being {
-    firstName : String
-    lastName : String
+derive KingdomSummary : Kingdom {
+    name
+    ruler
+    numberOfCities : Int
 }
 ```
 
-By default this is a "clean slate" derivation.  Ie it includes NONE of the properties the Being.  The Peasant record now simply looks like:
+This above is an example of a derivation.   The derivation creates a new record that contains only the fields explicitly declared in the derivation.   The resultant KingdomMessage record **WOULD** look like:
 
 ```
-record Peasant {
-   // New fields added below
-   firstName : String
-   lastName : String
+record KingdomSummary {
+    // Existing fields derived from Kingdom
+    name : string
+    ruler : Being
+
+    // New field added
+    numberOfCities : Int
 }
 ```
 
 
 ## Including Properties
 
-In a clean slate derivation, since all fields are "left out", fields from the source can be added one by one, or redefined, or retyped or have their default values set/changed or optionality set/changed, eg:
+In a derivation fields are included by simplying providing their name (eg name and ruler).  They are included without being renamed or retyped.   However fields can also be renamed or retyped (or both) as follows:
 
 ```
-derive SimplerBeing : Being {
-    // Adding new field
-    firstName : String
-    lastName : String
-
-    // Note no specification of type is required, just the inclusion is enough
-    name
-}
-```
-
-or:
-
-```
-derive SimplerBeing : Being {
+derive KingdomSummary : Kingdom {
     // Including "name" but giving it a new name
-    name as beingName
+    name as kingdomName
 
     // Including "name" but changing its type
     name : UnicodeString
 
     // renaming and retyping
-    name as beingName : UnicodeString
+    name as kingdomName : UnicodeString
 
     // or renaming, retyping, making it optional and giving it a default value
-    name as beingName : UnicodeString ? = ""
+    name as kingdomName : UnicodeString ? = ""
 }
 ```
 
 ## Field Paths
 
-Fields can be referenced that are not in the immediate "level" as in the parent, for example if a simpler kingdom is to be created with only its name and its capital city's name:
+Fields can be referenced that are not in the immediate "level" as in the parent, for example to only include the name and capital's name in the KingdomSummary:
 
 ```
-derive SimplerKingdom : Kingdom {
+derive KingdomSummary : Kingdom {
     name
     capital/name as capitalCityName
 }
@@ -163,76 +154,56 @@ In the above, since the *capital/name* and *name* would clash, the latter would 
 Using field paths, multiple properties can be included as:
 
 ```
-derive SimplerBeing : Being {
-    // Only include name and race fields
-    /(name, race)
+derive KingdomSummary : Kingdom {
+    // Only include name and ruler fields
+    /(name, ruler)
 
     // Or to include ALL fields from the parent:
-    / *
+    /(*)
 }
 ```
 
 or
 
 ```
-derive SimplerKingdom : Kingdom {
+derive KingdomKingdom : Kingdom {
      // Only capital fields included here and nothing else
-    / capital / *
+    / capital / (*)
 
     // same as the below (because capital is at the "root" level):
-    capital / *
+    capital / (*)
 }
 ```
 
 ## Inline derivation
 
-With a derivation, when a field is assigned a new type, normally it is an existing type.  However sometimes, it may be necessary to modify a field whose type is a record without having to create a new record.
-
-For example, in the EvilKingdom below, only orcs reside and its count is to be kept and nothing more.  It could be achieved by creating a specific City record, called DarkCity and using that type as below:
+Consider the Kingdom again with its capital field that is a City.   The stronghold of an orc kingdom, may be intersted in knowing how many orcs reside in the capital and nothing else (who else would live with orcs?):
 
 ```
-derive EvilKingdom : Kingdom {
-    name : String
-    ruler : Being
-    capital : DarkCity
+derive OrcLand : Kingdom {
+    name                        // Orc kingdoms also needs names
+    capital : OrcCity {         // Capitals also have names and only contain the orc population size
+        name
+        numberOfOrcs : Int
+    }
 }
+```
 
-record DarkCity {
-    name : String
+The capital record has now being redefined inline (prototypal derivation?).   The above is **shorthand** for the more explicit derivation of a record which results in the two derivations below:
+
+```
+derive OrcCity : City {
+    name
     numberOfOrcs : Int
 }
-```
 
-However this requires explicitly having to create types.  Instead the field could be a type that is declared inline:
-
-```
-derive EvilKingdom : Kingdom {
-    name : String
-    ruler : Being
-    capital : DarkCity {
-        name : String
-        numberOfOrcs : Int
-    }
+derive OrcLand : Kingdom {
+    name
+    capital : OrcCity
 }
 ```
 
-This has the same behaviour as forcing a derivation to take place.   The name of the record is optional and can be left out and a name will be automatically generated for the new record type.  eg the following is also allowed:
-
-
-```
-derive EvilKingdom : Kingdom {
-    name : String
-    ruler : Being
-    capital : {    // NOTE: No name of the record being derived.
-        name : String
-        numberOfOrcs : Int
-    }
-}
-```
-
-There is a slight difference between inlining a derivation and inlining a record declaration.   When a derivation is used instead of a record, field relationships and dependencies are recorded and maintained (this will be useful when transformers are discussed).
-
-*NOTE*: Field paths can be used to refer to "parent" level properties inside an inlined derivation but NOT in an inlined record.
+***NOTE***: Field paths can be used to refer to "parent" level properties inside an inlined derivation.
 
 ## Type Streaming
 
@@ -433,11 +404,11 @@ bind <FuncName> (InputTypes) -> OutputType {
 The zip function would look like:
 
 ```
-bind zip ([a], [b]) -> [<a,b>] {
+bind zip ([a], [b]) -> [<a,b>] {                // <> denotes a tuple
     java = "com.onering.backends.Zip.zip"       // In java this is a static method that takes two iterators of generic types
                                                 // and returns an iterator of a tuple
     python = "itertools.izip"
 }
 ```
 
-The "Stream" types are critical to ensure that things can be combined and composed with the ```=>``` operator in the transformers.
+The [] indicate streamable/observable types (not just lists).
