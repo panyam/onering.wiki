@@ -205,7 +205,7 @@ derive OrcLand : Kingdom {
 
 ***NOTE***: Field paths can be used to refer to "parent" level properties inside an inlined derivation.
 
-See [Derivation Streaming](streaming-in-derivations) for more extensions.
+See [Derivation Streaming](DSL-Extensions#streaming-in-derivations) for more extensions.
 
 # Transformers
 
