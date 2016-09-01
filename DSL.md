@@ -205,7 +205,45 @@ derive OrcLand : Kingdom {
 
 ***NOTE***: Field paths can be used to refer to "parent" level properties inside an inlined derivation.
 
-See [Derivation Streaming](DSL-Extensions#streaming-in-derivations) for more extensions.
+## Streaming in derivations
+
+With inline derivation fields can be retyped.   This also applies to collection types.  Consider the kingdom again:
+
+```
+record Kingdom {
+    name : String
+    ruler : Being
+    isInWar : bool = false
+    capital : City
+    cities : array[City]
+}
+```
+
+If the cities is to be converted into a map instead in, we could do:
+
+```
+derive ElvenKingdom : Kingdom {
+    cities : map[string, City]
+}
+```
+
+The problem is now there is no way to convert an array of City records into a map of cities keyed by the city name (unless ofcourse a default transformer has been defined for this type).  However this can be alleviated by providing the derivation in such a way that the association between the source (array of City) and the destination (map[string, City]) can be inferred:
+
+```
+derive ElvenKingdom : Kingdom {
+    cities[C] : map[
+        C/name,
+        C
+     ]
+}
+```
+
+1. Above the cities is being projected and the identifier "C" maps to each element in cities that needs to be transformed.
+2. The RHS is a map[key_type, value_type].
+  a. The "key_type" not only indicates which (combination of) fields from the source are required to be used as a key, it also provides the final type of the key.
+  b. Same thing with the "value_type"
+3. "map" takes in 2 parameters - but this way any collection can be specified here over as many parametric types as required.
+
 
 # Transformers
 
