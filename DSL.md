@@ -166,7 +166,7 @@ derive KingdomSummary : Kingdom {
 or
 
 ```
-derive KingdomKingdom : Kingdom {
+derive KingdomSummary : Kingdom {
      // Only capital fields included here and nothing else
     / capital / (*)
 
@@ -205,74 +205,7 @@ derive OrcLand : Kingdom {
 
 ***NOTE***: Field paths can be used to refer to "parent" level properties inside an inlined derivation.
 
-## Type Streaming
-
-Inline derivations also be used on parametric types.  Consider the cities property of the Kingdom.   It is an array and arrays are a container over a single type (there is nothing special about arrays as other generic types can be easily created and used).
-
-If a well formed Kingdom would like to keep city records as a map keyed by the city name inline derivations can allow that:
-
-```
-derive ElvenKingdom : Kingdom {
-    cities[C] : map[
-        C/name,
-        C
-     ]
-}
-```
-
-A few things to note:
-* cities[C] suggests that cities is being re-typed in the Kingdom derivation.   The [C] indicates that a field (*cities*) is not only being re-typed but also being transformed to a different generic.
-* the map[...] is a type constructor.  Normally maps are defined as: ```map[KeyTypeDeclaration, ValueTypeDeclaration]```.  In similar vain, the map is passed 2 projections.  
-* The first projection (C/name) is the field corresponding to the Key type of the map.
-* The second projection (C) is the record corresponding to the Value type of the map and is bound to the "C" which is the type parameter of the *cities* property.
-* Note that C itself could have been derived inline to only select certain fields, eg:
-```
-derive ElvenKingdom : Kingdom {
-    cities[C] : map[
-        C/name,
-        : C {    // This implicitly begins the equivalent of ": C {"
-            name               // same as C/name
-            populationByRace
-        }
-     ]
-}
-```
-* Above, the inline derived value type of the name is given an auto-generated name.  To provide a manual name for the type parameter (if it is an inline derivation), the following can be done:
-```
-derive ElvenKingdom : Kingdom {
-    cities[C] : map[
-        C/name
-        record WonderlessCity {        // This is a new named record, so it cannot have projections
-            name : String
-            populationByRace : map[Race, Int]
-        }
-        derive WonderlessCity2 : C {  // The value type is given a manual record
-                                      // name WonderlessCity
-            name               // same as C/name
-            populationByRace
-        }
-        record {    // This is a new unnamed record with an auto generated name,
-                    // so it cannot have projections
-                    // The "previous" projection cannot be a single value that is
-                    // an existing type or a bound type name
-                    // as that could technically result in parsing conflict
-            name : String
-            populationByRace : map[Race, Int]
-        }
-        derive : C {        // The value type is given an auto-gen name
-            name               // same as C/name
-            populationByRace
-        }
-    ]
-    cities : map[
-        String
-        WonderlessCity : City {        // The value type is given a manual record name WonderlessCity
-            name               // same as C/name
-            populationByRace
-        }
-    ]
-}
-```
+See [Derivation Streaming](streaming-in-derivations) for more extensions.
 
 # Transformers
 
