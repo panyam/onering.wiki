@@ -340,7 +340,7 @@ It may be that the created date and modified dates must be set to the same value
 
 ```
 transformer Town => Village {
-    let $curr_time = current_time()
+    let current_time() => $curr_time
     $curr_time => createdDate
     $curr_time => modifiedDate
 }
