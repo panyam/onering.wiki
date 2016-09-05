@@ -182,7 +182,7 @@ Consider the Kingdom again with its capital field that is a City.   The strongho
 ```
 derive OrcLand : Kingdom {
     name                        // Orc kingdoms also needs names
-    capital : OrcCity {         // Capitals also have names and only contain the orc population size
+    capital => OrcCity {        // Capitals also have names and only contain the orc population size
         name
         numberOfOrcs : Int
     }
