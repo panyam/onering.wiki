@@ -258,9 +258,9 @@ It may be that one incantation of it requires population to be stored as an arra
 derive Town : City {
     name
     wonders
-    populationByRace[race, count] as populations : array[ record {
+    populationByRace as populations [race, count] => array[ {
         // Get all fields within the race, flattened to the populations level.
-        race / *
+        race / (*)
         count
     }]
 }
