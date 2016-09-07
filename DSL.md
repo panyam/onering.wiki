@@ -273,8 +273,8 @@ and another perhaps with the races and counts of the population seperated as sep
 derive Village : City {
     name as cityName
 
-    populationByRace[ignore,count] as populationCounts : array[ count ]
-    populationByRace[race,ignore] as populationRaces : array[ race ]
+    populationByRace as populationCounts [ignore,count] => array[ count ]
+    populationByRace as populationRaces [race,ignore] => array[ race ]
 }
 ```
 
