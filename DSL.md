@@ -303,6 +303,7 @@ In the above declaration custom "getPopulationRaces" and "getPopulationCounts" w
 ```
 class TownToVillageTransformer {
     public void transform(Town town, Village village) {
+        village.setCityName(town.getName()); // Note this was handled for you based on parent field match
         village.setPopulationRaces(getPopulationRaces(town.getPopulations()));
         village.setPopulationCounts(getPopulationCounts(town.getPopulations()));
     }
