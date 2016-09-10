@@ -1,6 +1,6 @@
 A few extensions and future proposals to the DSL are provided here.
 
-# Include-All Derivations
+## Include-All Derivations
 
 The default derivations are currently clean-slate.  ie none of the fields from the source record are included.   Fields must be manually included one by one.
 
@@ -28,7 +28,7 @@ record NobleBeing {
 }
 ```
 
-# Negating projections
+## Negating projections
 
 Another alternative is to reverse the default derivation.  Instead of a default derivation being clean slate, it could include all fields, and the fields to be excluded could be prefixed by a "-":
 
@@ -45,7 +45,7 @@ derive KingdomSummary : -Kingdom {       // NOTE the "-" before the source - Kin
 }
 ```
 
-# Streaming in transformers
+## Streaming in transformers
 
 Functions in a transformer are great as they allow one to express all transformations as functions that need to be provided by the backend.
 This would mean even things like map, filter would need to be provided as functions (and this could be done fairly easily as a "standard library").
@@ -167,3 +167,25 @@ transformer Village  => Town {
 }
 ```
 
+## Default transformers
+
+When default transformers are specified, any time a derivation occurs between a field of Type A to a field of Type B, the transformer that was declared for this type combination is invoked.   A default transformer can be specified as:
+
+
+```
+transform TypeA => TypeB using {
+    backend1 = "backend1 specific FQN of function"
+    backend2 = "backend2 specific FQN of function"
+}
+```
+
+eg:
+
+```
+transform list[City] => map[string, City] using {
+    "java" = "com.onering.transformers.CityToCityMapEntry"
+    "python" = "onering.transformers.CityToCityMapEntry"
+}
+```
+
+**NOTE** that transform methods are bound to the scope in which they are defined (or imported).  This way there are no truly global default transforms - just the ones you define in the current file or imported into the current file.
