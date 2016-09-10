@@ -227,7 +227,7 @@ derive ElvenKingdom : Kingdom {
 }
 ```
 
-The problem is now there is no way to convert an array of City records into a map of cities keyed by the city name (unless ofcourse a default transformer has been defined for this type).  However this can be alleviated by providing the derivation in such a way that the association between the source (array of City) and the destination (map[string, City]) can be inferred:
+The problem is now there is no way to convert an array of City records into a map of cities keyed by the city name.  However this can be alleviated by providing the derivation in such a way that the association between the source (array of City) and the destination (map[string, City]) can be inferred:
 
 ```
 derive ElvenKingdom : Kingdom {
@@ -360,28 +360,7 @@ To ease the pain of having to write some very common functions in transformers, 
 * **count**
 * *and others...*
 
-## Default transformers
 
-When default transformers are specified, any time a derivation occurs between a field of Type A to a field of Type B, the transformer that was declared for this type combination is invoked.   A default transformer can be specified as:
-
-
-```
-transform TypeA => TypeB using {
-    backend1 = "backend1 specific FQN of function"
-    backend2 = "backend2 specific FQN of function"
-}
-```
-
-eg:
-
-```
-transform list[City] => map[string, City] using {
-    "java" = "com.onering.transformers.CityToCityMapEntry"
-    "python" = "onering.transformers.CityToCityMapEntry"
-}
-```
-
-**NOTE** that transform methods are bound to the scope in which they are defined (or imported).  This way there are no truly global default transforms - just the ones you define in the current file or imported into the current file.
 
 # Declaring bindings
 
