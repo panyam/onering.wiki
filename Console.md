@@ -1,4 +1,4 @@
-The onering console is an easy way to start playing with onering schemas and generate derivations as well as transformers.
+The Onering console is an easy way to start playing with onering schemas and generate derivations as well as transformers.
 
 After installing Onering the console can be started with:
 
