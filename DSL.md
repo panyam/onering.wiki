@@ -121,7 +121,7 @@ record KingdomSummary {
 In a derivation fields are included by simplying providing their name (eg name and ruler).  They are included without being renamed or retyped.   However fields can also be renamed or retyped (or both) as follows:
 
 ```
-derive KingdomSummary : Kingdom {
+derive KingdomSummary2 : Kingdom {
     // Including "name" but giving it a new name
     name as kingdomName
 
@@ -129,10 +129,10 @@ derive KingdomSummary : Kingdom {
     name : UnicodeString
 
     // renaming and retyping
-    name as kingdomName : UnicodeString
+    name as unicodeKingdomName : UnicodeString
 
     // or renaming, retyping, making it optional and giving it a default value
-    name as kingdomName : UnicodeString ? = ""
+    name as optionalKingdomName : UnicodeString ? = ""
 }
 ```
 
@@ -141,7 +141,7 @@ derive KingdomSummary : Kingdom {
 Fields can be referenced that are not in the immediate "level" as in the parent, for example to only include the name and capital's name in the KingdomSummary:
 
 ```
-derive KingdomSummary : Kingdom {
+derive KingdomSummary3 : Kingdom {
     name
     capital/name as capitalCityName
 }
@@ -154,10 +154,16 @@ In the above, since the *capital/name* and *name* would clash, the latter would 
 Using field paths, multiple properties can be included as:
 
 ```
-derive KingdomSummary : Kingdom {
+derive KingdomSummaryWithNameAndRuler : Kingdom {
     // Only include name and ruler fields
     /(name, ruler)
+}
+```
 
+or
+
+```
+derive KingdomSummaryWithAllFields : Kingdom {
     // Or to include ALL fields from the parent:
     /(*)
 }
@@ -166,10 +172,12 @@ derive KingdomSummary : Kingdom {
 or
 
 ```
-derive KingdomSummary : Kingdom {
+derive KingdomSummaryWithCapital : Kingdom {
      // Only capital fields included here and nothing else
     / capital / (*)
+}
 
+derive KingdomSummaryWithCapital2 : Kingdom {
     // same as the below (because capital is at the "root" level):
     capital / (*)
 }
@@ -262,7 +270,9 @@ derive Town : City {
         // Get all fields within the race, flattened to the populations level.
         race / (*)
         count
-    }]
+        createdTime : DateTime
+        anEnum : enum { A, B, C }
+    } ]
 }
 ```
 
@@ -273,8 +283,8 @@ and another perhaps with the races and counts of the population seperated as sep
 derive Village : City {
     name as cityName
 
-    populationByRace as populationCounts [ignore,count] => array[ count ]
-    populationByRace as populationRaces [race,ignore] => array[ race ]
+    populationByRace as populationCounts [__ignore__, count] => array[ count ]
+    populationByRace as populationRaces [race, __ignore__] => array[ race ]
 }
 ```
 
