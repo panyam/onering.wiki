@@ -374,9 +374,11 @@ To ease the pain of having to write some very common functions in transformers, 
 
 # Declaring bindings
 
-In the transformers, we encountered foreign methods such as zip.  The implementations of these are not part of onering but instead provided by the language/backend for which onering targets.  ie if the code generated is for python then a python implementation must be provided.   All that is required in onering is the types of these methods.
+In the transformers, we encountered foreign methods such as zip.  The implementations of these are not part of onering but instead provided by the language/backend for which onering targets.  ie if the code generated is for python then a python implementation must be provided.   These are provided via bindings in two ways.
 
-These general syntax for declaring these foreign functions/bindings are:
+## Function Specific Bindings
+
+In function specific bindings a function (name and signature) is bound to the various FQNs in each of the target languages/backends, via:
 
 ```
 bind <FuncName> (InputTypes) -> OutputType {
@@ -396,3 +398,15 @@ bind zip ([a], [b]) -> [<a,b>] {                // <> denotes a tuple
 ```
 
 The [] indicate streamable/observable types (not just lists).
+
+## Backend Specific Bindings
+
+In backend specific bindings all function bindings are specified and grouped by backend/language with:
+
+```
+bindings <backend_name> {
+    "fqn_of_method1" = <method1> (Method1 InputTypes) -> <Method1 OutputType>
+    "fqn_of_method2" = <method1> (Method2 InputTypes) -> <Method2 OutputType>
+    "fqn_of_method3" = <method1> (Method3 InputTypes) -> <Method3 OutputType>
+}
+```
