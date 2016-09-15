@@ -406,7 +406,7 @@ In backend specific bindings all function bindings are specified and grouped by 
 ```
 bindings <backend_name> {
     "fqn_of_method1" = <method1> (Method1 InputTypes) -> <Method1 OutputType>
-    "fqn_of_method2" = <method1> (Method2 InputTypes) -> <Method2 OutputType>
-    "fqn_of_method3" = <method1> (Method3 InputTypes) -> <Method3 OutputType>
+    "fqn_of_method2" = <method2> (Method2 InputTypes) -> <Method2 OutputType>
+    "fqn_of_method3" = <method3> (Method3 InputTypes) -> <Method3 OutputType>
 }
 ```
