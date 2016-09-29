@@ -293,14 +293,14 @@ The resultant records of both these derived cities hold some common information 
 The easiest way to specify is this is that we want a transformer as:
 
 ```
-transformer Town => Village {
+transformer MyDefaultTransformer Town => Village {
 }
 ```
 
 Since the "name" is shared in both, the name field is copied from Town and set into the cityName field in the Village (this is possible because dependencies and origins of fields are tracked in derivations).  However the conversion between populations (in Town) and populationCounts and populationRaces is not deducible.  This can however be specified in the transformer declaration as:
 
 ```
-transformer Town => Village {
+transformer MyCustomTransformer Town => Village {
     getPopulationRaces(populations) => populationRaces
     getPopulationCounts(populations) => populationCounts
 }
@@ -322,13 +322,28 @@ class TownToVillageTransformer {
 
 This is the power of transformers.   The transformer DSL simply specifies what the dependencies and functions are and delegates/defers the implementation to the particular language backend.  This way as long as the "getPopulationXXX" function implementations are provided, the generated code will compile.  There are a few more nuances about the exact scope and location of the provided functions and those will discussed in the [Onering Backends](Backends).
 
-## Using destination fields in source
+## Assigning names to source and destination fields.
 
-TBD
+By default, the source and destination types can be referred by the default names "src" and "dest", ie:
 
-The above transformer specifies two rules - each with an initial function over parameters (from the source record) and the value of this function set to a particular field in the destination type.  
+```
+transformer MyTransformerTown => Village {
+    src/name => cityName
+}
+```
 
-Sometimes it may be required to use the value of a field in the destination record to compute another field in the destination record.  
+The names can be changed by assigning names for these bindings in the transformer itself:
+
+```
+transformer MyTransformer Town(town) => Village(village) {
+    town/name => village/cityName
+}
+```
+
+If a binding name is not provided in the transformer rule the the field path in the rule is bound according to the following rules:
+
+1. If the binding happens in the left hand side of the rule, then first check if the fields belongs to the source record (since source records are readonly and immutable).
+2. Then check for the field path from within the destination record.
 
 ## Temporary variables
 
@@ -351,9 +366,9 @@ It may be that the created date and modified dates must be set to the same value
 
 ```
 transformer Town => Village {
-    let current_time() => $curr_time
-    $curr_time => createdDate
-    $curr_time => modifiedDate
+    let current_time() => curr_time
+    curr_time => createdDate
+    curr_time => modifiedDate
 }
 ```
 
