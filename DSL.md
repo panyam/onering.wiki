@@ -414,14 +414,25 @@ bind zip ([a], [b]) -> [<a,b>] {                // <> denotes a tuple
 
 The [] indicate streamable/observable types (not just lists).
 
-## Backend Specific Bindings
+## Platform/Backend Specific Bindings
 
-In backend specific bindings all function bindings are specified and grouped by backend/language with:
+In platform specific bindings all function and type bindings are specified and grouped by the respective platform with:
 
 ```
-bindings <backend_name> {
-    "fqn_of_method1" = <method1> (Method1 InputTypes) -> <Method1 OutputType>
-    "fqn_of_method2" = <method2> (Method2 InputTypes) -> <Method2 OutputType>
-    "fqn_of_method3" = <method3> (Method3 InputTypes) -> <Method3 OutputType>
+platform <platform_name> {
+    func function_name1 <function_signature1> => "function 1 fqn"
+    func function_name2 <function_signature2> => "function 2 fqn"
+
+    type parametrized_type_declaration = "type template"
 }
 ```
+
+eg:
+
+```
+platform java {
+    func hash String -> long  => "org.example.StringUtils.hash"
+
+    type array[byte]     => "byte[]"
+    type array[$1]       => "List<$1>"
+}
