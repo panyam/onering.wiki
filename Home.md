@@ -6,4 +6,6 @@ Onering is a schema transformation language and framework.
 
 [DSL](DSL)
 
+[Internals](Internals)
+
 [Console](Console)
