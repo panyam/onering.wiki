@@ -1,6 +1,6 @@
 # Onering Internals
 
-## Parsing
+## [Parsing](Internals/Parsing)
 
 ## Type Representations
 
